@@ -1,10 +1,10 @@
 # Fieldwork — Simulation Lab
 
+**Live site:** [simulationio.vercel.app](https://simulationio.vercel.app/) · [Deployment guide](DEPLOYMENT.md)
+
 An interactive 3D learning website by Gourav Dutta. Change conditions, observe the response, and understand the science behind it.
 
 The aim is to show how systems respond to their environment through experiments you can control. The models are educational approximations, with explanations and limitations inside each lab.
-
-[Open the live lab](https://rotor-flight-lab-3d.gouravduttagd7.chatgpt.site/) · [Deployment guide](DEPLOYMENT.md)
 
 ## Explore
 
@@ -16,6 +16,15 @@ The aim is to show how systems respond to their environment through experiments 
 | Valley | Follow an unarmed team along a 3.57 km fictional mountain trail, jump between 20 landmarks, and change snow, visibility and daylight. |
 
 Each simulation includes fullscreen controls, graphics presets, a browser-local field notebook and contextual learning panels. The valley is a fictional, non-combat environment, not a real geographic or tactical model.
+
+## Experiment workflow
+
+1. **Choose a lab** on the [live site](https://simulationio.vercel.app/). Start with the default settings and run the simulation once.
+2. **Record a baseline.** Select **Record observation** and note what happened.
+3. **Change one condition** and repeat the experiment. For example, try the same football shot with a crosswind, keeping the starting position, power and spin fixed.
+4. **Compare the two runs.** Open **Field notebook** to review the conditions and results. Use the lab’s explanation to see why the outcome changed.
+
+The notebook keeps the latest 24 observations in the current browser. Entries do not sync between devices or domains.
 
 ## Run locally
 
@@ -66,9 +75,16 @@ These commands check playground mechanics, JavaScript syntax, missing local HTML
 
 Before a release, open all four labs and check movement, component selection, fullscreen, and narrow-screen controls on the devices you want to support. Dense scenes may run more slowly on older hardware.
 
-## Deployment
+## Deployment workflow
 
-Import `yupitsmegd7/Simulation.io` into Vercel with the repository root `./`, preset **Other**, no build command and output directory `dist`. The included `vercel.json` sets the static publishing defaults. See the [deployment guide](DEPLOYMENT.md) for setup, verification and troubleshooting.
+The production site is [https://simulationio.vercel.app](https://simulationio.vercel.app/).
+
+1. **Edit** the source files in `dist/` on a feature branch and run the site locally.
+2. **Check** the changes with both commands above. Push the branch to GitHub and use the Vercel preview to test the affected labs before merging.
+3. **Release** by merging into `main`. With Vercel’s Git integration enabled, a push to `main` triggers a production deployment.
+4. **Verify** the commit in Vercel’s **Deployments** tab. Once it shows **Ready**, open the live site, follow the lab links and refresh a lab page directly.
+
+[vercel.json](vercel.json) sets the framework preset to **Other**, skips the build and publishes `dist/` from the repository root. The checks above run manually. See the [deployment guide](DEPLOYMENT.md) for setup and troubleshooting.
 
 ## Models and limitations
 
