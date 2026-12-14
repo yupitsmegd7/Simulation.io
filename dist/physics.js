@@ -10,8 +10,8 @@ class FlightModel{
   this.time+=dt;let strength=cfg.wind*(cfg.gusts?1+.3*Math.sin(this.time*1.9)+.18*Math.sin(this.time*4.1):1);let angle=cfg.direction*Math.PI/180;this.windX=Math.sin(angle)*strength;this.windZ=-Math.cos(angle)*strength;
   if(!this.armed){this.motors.fill(0);return {landed:false};}
   const cy=Math.cos(this.yaw),sy=Math.sin(this.yaw);this.yaw+=input.yaw*dt*1.05;
-  if(input.climb){this.landing=false;this.targetAlt=clamp(this.targetAlt+input.climb*dt*2.8,.6,25.6);}
-  const move=!!(input.forward||input.right);let lx=input.right*5,lz=-input.forward*5;let ax=cy*lx+sy*lz,az=-sy*lx+cy*lz;
+  if(input.climb){this.landing=false;this.targetAlt=clamp(this.targetAlt+input.climb*dt*(cfg.cruise?7:2.8),.6,140.6);}
+  const move=!!(input.forward||input.right);let lx=input.right*(cfg.cruise?13:5),lz=-input.forward*(cfg.cruise?13:5);let ax=cy*lx+sy*lz,az=-sy*lx+cy*lz;
   if(cfg.hold){if(move){this.holdX=this.x;this.holdZ=this.z;this.ix=this.iz=0;ax-=this.vx*1.3;az-=this.vz*1.3;}else{this.ix=clamp(this.ix+(this.holdX-this.x)*dt,-4,4);this.iz=clamp(this.iz+(this.holdZ-this.z)*dt,-4,4);ax+=(this.holdX-this.x)*1.5-this.vx*2.2+this.ix*.45;az+=(this.holdZ-this.z)*1.5-this.vz*2.2+this.iz*.45;}}else{this.holdX=this.x;this.holdZ=this.z;this.ix=this.iz=0;}
   const length=Math.hypot(ax,az);if(length>7){ax*=7/length;az*=7/length;}
   const desiredPitch=Math.atan2(sy*ax+cy*az,9.81),desiredRoll=-Math.atan2(cy*ax-sy*az,9.81);const dp=(desiredPitch-this.pitch)*5,dr=(desiredRoll-this.roll)*5;this.pitch+=dp*dt;this.roll+=dr*dt;
@@ -24,7 +24,7 @@ class FlightModel{
   this.battery=Math.max(0,this.battery-dt*(.025+this.motors.reduce((a,b)=>a+b*b,0)*.1));
   if(this.battery===0){this.crash();return {depleted:true};}
   if(this.y<=.62&&this.targetAlt<.65){let hard=Math.abs(this.vy)>2.4||Math.hypot(this.vx,this.vz)>2.8;this.y=.6;this.armed=false;this.landing=false;this.vx=this.vy=this.vz=0;this.pitch=this.roll=0;this.motors.fill(0);if(hard)this.crashed=true;return {landed:true,hard};}
-  this.y=Math.max(.6,this.y);if(Math.abs(this.x)>65||this.z< -75||this.z>35){this.x=clamp(this.x,-65,65);this.z=clamp(this.z,-75,35);this.vx=this.vz=0;this.holdX=this.x;this.holdZ=this.z;return {boundary:true};}return {landed:false};
+  this.y=Math.max(.6,this.y);if(Math.abs(this.x)>360||this.z< -740||this.z>160){this.x=clamp(this.x,-360,360);this.z=clamp(this.z,-740,160);this.vx=this.vz=0;this.holdX=this.x;this.holdZ=this.z;return {boundary:true};}return {landed:false};
  }
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=FlightModel;else root.FlightModel=FlightModel;

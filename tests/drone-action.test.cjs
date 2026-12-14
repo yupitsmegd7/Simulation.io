@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const Action=require('../dist/drone-action-model.js');
+const drone=()=>({x:0,y:5,z:0,vx:0,vy:0,vz:0,yaw:0,armed:true,crashed:false});
+const advance=(e,n=180,wind={x:0,z:0})=>{for(let i=0;i<n;i++)e.step(1/90,wind);};
+let events=[];const wall={type:'box',x:0,y:5,z:-12,w:10,h:10,d:.1};
+const target={type:'sphere',x:0,y:5,z:-20,r:2,target:true,hp:4,active:true};
+let e=new Action([wall,target],(p,c)=>events.push(c));e.fire('frost',drone());advance(e);assert.equal(events[0],wall,'thin wall blocks shot before target');assert.equal(target.hp,4);
+e=new Action([target]);assert(e.fire('missile',drone()).ok);assert(!e.fire('missile',drone()).ok,'cooldown enforced');advance(e);assert.equal(target.hp,2);assert(e.fire('frost',drone()).ok);advance(e);assert.equal(target.active,false);assert.equal(e.cleared,1);assert.equal(Action.intersection({x:0,y:5,z:0},{x:0,y:5,z:-30},target),Infinity,'cleared target no longer blocks');
+e=new Action([]);const d=drone();d.vx=5;assert(e.fire('frost',d).ok);assert.equal(e.projectiles[0].vx,5,'inherits aircraft velocity');const y=e.projectiles[0].y;advance(e,90,{x:18,z:0});assert.equal(e.projectiles[0].y,y,'fantasy frost ignores gravity');assert.equal(e.projectiles[0].vx,5,'fantasy frost ignores wind');
+const a=new Action([]),b=new Action([]);a.fire('ember',drone());b.fire('ember',drone());advance(a,90);advance(b,90,{x:18,z:0});assert(b.projectiles[0].x>a.projectiles[0].x,'wind drifts ember');assert(a.projectiles[0].y<5,'gravity bends ember');
+e=new Action([]);e.energy=0;assert(!e.fire('missile',drone()).ok);advance(e,900);assert(e.energy>89&&e.energy<91);e.reset();assert.equal(e.energy,100);assert.equal(e.projectiles.length,0);assert.equal(e.shots,0);assert(!e.fire('missile',{...drone(),armed:false}).ok);
+const nearWall={type:'box',x:0,y:5,z:-1,w:10,h:10,d:.1};events=[];e=new Action([nearWall],(p,c)=>events.push(c));e.fire('frost',drone());assert.equal(events[0],nearWall,'nose offset cannot skip a wall');
+assert.equal(Action.intersection({x:0,y:0,z:0},{x:0,y:0,z:0},{type:'sphere',x:0,y:0,z:0,r:2}),0);
+console.log('PASS: wall occlusion, swept collision, damage, cleared collision, cooldown, energy, inheritance, wind, gravity, reset and unarmed protection');
